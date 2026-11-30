@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Replace deprecated `is_integer()` calls with `is_int()` for PHP 8.6 compatibility.
+
 ## [3.0.0] - 2026-07-29
 
 - Drop support for PHP < 7.3 [#119](https://github.com/rlanvin/php-rrule/issues/119)
