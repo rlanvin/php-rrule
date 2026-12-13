@@ -1140,10 +1140,18 @@ class RRule implements RRuleInterface
 						list($weekday, $nth) = $tmp;
 						if ($nth < 0) {
 							$i = $last + ($nth + 1) * 7;
+							if ($i < $first) {
+								// no such weekday in the range (e.g. -6MO in a month)
+								continue;
+							}
 							$i = $i - pymod($masks['yearday_to_weekday'][$i] - $weekday, 7);
 						}
 						else {
 							$i = $first + ($nth - 1) * 7;
+							if ($i > $last) {
+								// no such weekday in the range (e.g. 6MO in a month)
+								continue;
+							}
 							$i = $i + (7 - $masks['yearday_to_weekday'][$i] + $weekday) % 7;
 						}
 

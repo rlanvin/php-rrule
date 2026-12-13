@@ -307,6 +307,9 @@ class RRuleTest extends TestCase
 				date_create('1998-01-06'),date_create('1998-01-29'),date_create('1998-03-03'))),
 			array(array('BYMONTH' => '1,3', 'BYDAY' => '3TU, -3TH'),array(
 				date_create('1998-01-15'),date_create('1998-01-20'),date_create('1998-03-12'))),
+			// a month never has a 6th (or 6th to last) Monday
+			array(array('BYMONTH' => '1,12', 'BYDAY' => '1MO,-6MO,6MO'),array(
+				date_create('1997-12-01'),date_create('1998-01-05'),date_create('1998-12-07'))),
 			array(array('BYMONTHDAY' => '1,3', 'BYDAY' => array('TU', 'TH')), array(
 				date_create('1998-01-01'),date_create('1998-02-03'),date_create('1998-03-03'))),
 			array(array('BYMONTH' => '1,3', 'BYMONTHDAY' => '1,3', 'BYDAY' => array('TU', 'TH')),array(
@@ -1538,6 +1541,21 @@ class RRuleTest extends TestCase
 				'freq' => 'monthly',
 				'interval' => 2,
 				'bymonth' => '1,3,5,7,9,11',
+				'dtstart' => '1997-02-02 09:00:00',
+				'count' => 1
+			)),
+			// Every year on the 6th to last Monday of January (a month has at most 5 Mondays)
+			array(array(
+				'freq' => 'yearly',
+				'bymonth' => 1,
+				'byday' => '-6MO',
+				'dtstart' => '1997-02-02 09:00:00',
+				'count' => 1
+			)),
+			// Every month on the 10th Monday (nope)
+			array(array(
+				'freq' => 'monthly',
+				'byday' => '10MO',
 				'dtstart' => '1997-02-02 09:00:00',
 				'count' => 1
 			)),
