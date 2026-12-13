@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Fix compatibility with PHP 8.6 [#173](https://github.com/rlanvin/php-rrule/pull/173)
+
 ## [3.0.0] - 2026-07-29
 
 - Drop support for PHP < 7.3 [#119](https://github.com/rlanvin/php-rrule/issues/119)

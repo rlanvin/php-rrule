@@ -8,20 +8,9 @@ jobs:
 
     strategy:
       matrix:
-        include:
-          # Carbon 2: PHP 7.3 - PHP 8.0
-          - { php: '7.3', carbon: '^2.0' }
-          - { php: '7.4', carbon: '^2.0' }
-          - { php: '8.0', carbon: '^2.0' }
+        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4', '8.5', '8.6']
 
-          # Carbon 3: PHP 8.1+
-          - { php: '8.1', carbon: '^3.0' }
-          - { php: '8.2', carbon: '^3.0' }
-          - { php: '8.3', carbon: '^3.0' }
-          - { php: '8.4', carbon: '^3.0' }
-          - { php: '8.5', carbon: '^3.0' }
-
-    name: PHP ${{ matrix.php }} / Carbon ${{ matrix.carbon }}
+    name: PHP ${{ matrix.php }}
 
     steps:
     - name: Checkout
@@ -38,8 +27,13 @@ jobs:
         php -v
         composer --version
 
-    - name: Select Carbon version
-      run: composer require --dev --no-update "nesbot/carbon:${{ matrix.carbon }}"
+    - name: Cache Composer packages
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/composer
+        key: composer-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+        restore-keys: |
+          composer-${{ matrix.php }}-
 
     - name: Install dependencies
       run: composer update --no-interaction --no-progress --no-blocking
