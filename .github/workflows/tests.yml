@@ -5,13 +5,27 @@ on: [push, pull_request]
 jobs:
   run:
     runs-on: ubuntu-latest
+
     strategy:
       matrix:
-        php: ['7.3', '7.4', '8.0', '8.1', '8.2', '8.3', '8.4']
-    name: PHP ${{ matrix.php }}
+        include:
+          # Carbon 2: PHP 7.3 - PHP 8.0
+          - { php: '7.3', carbon: '^2.0' }
+          - { php: '7.4', carbon: '^2.0' }
+          - { php: '8.0', carbon: '^2.0' }
+
+          # Carbon 3: PHP 8.1+
+          - { php: '8.1', carbon: '^3.0' }
+          - { php: '8.2', carbon: '^3.0' }
+          - { php: '8.3', carbon: '^3.0' }
+          - { php: '8.4', carbon: '^3.0' }
+          - { php: '8.5', carbon: '^3.0' }
+
+    name: PHP ${{ matrix.php }} / Carbon ${{ matrix.carbon }}
+
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Install PHP
       uses: shivammathur/setup-php@v2
@@ -22,17 +36,13 @@ jobs:
     - name: Display versions
       run: |
         php -v
-        php -i
+        composer --version
 
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@v4
-      with:
-        path: vendor
-        key: ${{ matrix.php }}-composer
+    - name: Select Carbon version
+      run: composer require --dev --no-update "nesbot/carbon:${{ matrix.carbon }}"
 
-    - name: Composer install
-      if: steps.composer-cache.outputs.cache-hit != 'true'
-      run: composer install -n
+    - name: Install dependencies
+      run: composer update --no-interaction --no-progress --no-blocking
 
-    - run: vendor/bin/phpunit
+    - name: Run tests
+      run: vendor/bin/phpunit
