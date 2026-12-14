@@ -863,9 +863,6 @@ class RRule implements RRuleInterface
 			$days = date_interval_days(
 				date_create($this->dtstart->format('Y-m-d'), $utc)->diff(date_create($date->format('Y-m-d'), $utc))
 			);
-			$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
-			$minutes = $hours * 60 + $date->format('i') - $this->dtstart->format('i');
-			$seconds = $minutes * 60 + $date->format('s') - $this->dtstart->format('s');
 		}
 		switch ($this->freq) {
 			case self::YEARLY:
@@ -895,17 +892,23 @@ class RRule implements RRuleInterface
 				}
 				break;
 			case self::HOURLY:
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
 				if ($hours % $this->interval !== 0) {
 					return false;
 				}
 				break;
 			case self::MINUTELY:
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
+				$minutes = $hours * 60 + $date->format('i') - $this->dtstart->format('i');
 				if ($minutes % $this->interval !== 0) {
 					return false;
 				}
 				break;
 			case self::SECONDLY:
 				// XXX does not account for leap second (should it?)
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
+				$minutes = $hours * 60 + $date->format('i') - $this->dtstart->format('i');
+				$seconds = $minutes * 60 + $date->format('s') - $this->dtstart->format('s');
 				if ($seconds % $this->interval !== 0) {
 					return false;
 				}
