@@ -1710,6 +1710,23 @@ class RRuleTest extends TestCase
 				'count' => 1), array(
 				date_create('2185-11-30 09:00:00')
 			)),
+			// INTERVAL with a time earlier in the day (hour, minute) than DTSTART
+			'daily interval, hour before dtstart' => [
+				"DTSTART:20240101T090000\nRRULE:FREQ=DAILY;INTERVAL=2;BYHOUR=8,10;COUNT=3",
+				[date_create('2024-01-01 10:00:00'), date_create('2024-01-03 08:00:00'), date_create('2024-01-03 10:00:00')]
+			],
+			'weekly interval, hour before dtstart' => [
+				"DTSTART:20240101T090000\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=8,10;COUNT=3",
+				[date_create('2024-01-01 10:00:00'), date_create('2024-01-15 08:00:00'), date_create('2024-01-15 10:00:00')]
+			],
+			'hourly interval, minute before dtstart' => [
+				"DTSTART:20240101T093000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=15,45;COUNT=3",
+				[date_create('2024-01-01 09:45:00'), date_create('2024-01-01 11:15:00'), date_create('2024-01-01 11:45:00')]
+			],
+			'minutely interval, second before dtstart' => [
+				"DTSTART:20240101T090030\nRRULE:FREQ=MINUTELY;INTERVAL=2;BYSECOND=15,45;COUNT=3",
+				[date_create('2024-01-01 09:00:45'), date_create('2024-01-01 09:02:15'), date_create('2024-01-01 09:02:45')]
+			],
 		);
 	}
 
@@ -1800,6 +1817,23 @@ class RRuleTest extends TestCase
 			'issue164' => [
 				"DTSTART:20250505T000000Z\nRRULE:FREQ=WEEKLY;UNTIL=20250520T000000Z;INTERVAL=2;BYDAY=MO",
 				['2025-05-12']
+			],
+			// INTERVAL with a time earlier in the day (hour, minute) than DTSTART
+			'daily interval, hour before dtstart' => [
+				"DTSTART:20240101T090000\nRRULE:FREQ=DAILY;INTERVAL=2;BYHOUR=8,10",
+				['2024-01-02 08:00:00']
+			],
+			'weekly interval, hour before dtstart' => [
+				"DTSTART:20240101T090000\nRRULE:FREQ=WEEKLY;INTERVAL=2;BYDAY=MO;BYHOUR=8,10",
+				['2024-01-08 08:00:00']
+			],
+			'hourly interval, minute before dtstart' => [
+				"DTSTART:20240101T093000\nRRULE:FREQ=HOURLY;INTERVAL=2;BYMINUTE=15,45",
+				['2024-01-01 10:15:00']
+			],
+			'minutely interval, second before dtstart' => [
+				"DTSTART:20240101T090030\nRRULE:FREQ=MINUTELY;INTERVAL=2;BYSECOND=15,45",
+				['2024-01-01 09:01:15']
 			]
 		);
 	}
@@ -1987,6 +2021,7 @@ class RRuleTest extends TestCase
 			["DTSTART:20170101\nRRULE:FREQ=DAILY", '2017-02-01', true, 2, [date_create('2017-02-01'),date_create('2017-02-02')]],
 			["DTSTART:20170101\nRRULE:FREQ=DAILY;INTERVAL=2", '2017-01-02', true, 2, [date_create('2017-01-03'),date_create('2017-01-05')]],
 			["DTSTART:20170101\nRRULE:FREQ=DAILY;INTERVAL=2", '2017-01-02', false, 2, [date_create('2017-01-03'),date_create('2017-01-05')]],
+			["DTSTART:20240101T090000\nRRULE:FREQ=DAILY;INTERVAL=2;BYHOUR=8,10", '2024-01-02 08:00:00', false, 1, [date_create('2024-01-03 08:00:00')]],
 		];
 	}
 
@@ -2022,6 +2057,7 @@ class RRuleTest extends TestCase
 			["DTSTART:20170101\nRRULE:FREQ=DAILY;INTERVAL=2", '2017-01-04', false, 2, [date_create('2017-01-01'),date_create('2017-01-03')]],
 			["DTSTART:20170101\nRRULE:FREQ=DAILY;INTERVAL=2", '2017-01-02', false, null, [date_create('2017-01-01')]],
 			["DTSTART:20170101\nRRULE:FREQ=DAILY;INTERVAL=2", '2017-01-02', false, 5, [date_create('2017-01-01')]],
+			["DTSTART:20240101T090000\nRRULE:FREQ=DAILY;INTERVAL=2;BYHOUR=8,10", '2024-01-02 08:00:00', false, null, [date_create('2024-01-01 10:00:00')]],
 		];
 	}
 	/**

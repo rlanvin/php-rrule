@@ -853,6 +853,17 @@ class RRule implements RRuleInterface
 		// so now we have exhausted all the BYXXX rules (except bysetpos),
 		// we still need to consider frequency and interval
 		list($start_year, $start_month) = explode('-',$this->dtstart->format('Y-m'));
+		if ($this->freq >= self::WEEKLY) {
+			// Intervals are counted in whole days, hours, etc. like in the iterator,
+			// not with the time elapsed since dtstart: $date can be earlier in the
+			// day (or the hour, etc.) than dtstart. Count the days with the dates
+			// only, in UTC to avoid DST issues, and the hours, minutes and seconds
+			// with the clock.
+			$utc = new \DateTimeZone('UTC');
+			$days = date_interval_days(
+				date_create($this->dtstart->format('Y-m-d'), $utc)->diff(date_create($date->format('Y-m-d'), $utc))
+			);
+		}
 		switch ($this->freq) {
 			case self::YEARLY:
 				if (($year - $start_year) % $this->interval !== 0) {
@@ -870,39 +881,35 @@ class RRule implements RRuleInterface
 			case self::WEEKLY:
 				// count nb of days and divide by 7 to get number of weeks
 				// we add some days to align dtstart with wkst
-				$diff = $date->diff($this->dtstart);
-				$diff = (int) ((date_interval_days($diff) + pymod($this->dtstart->format('N') - $this->wkst,7)) / 7);
+				$diff = (int) (($days + pymod($this->dtstart->format('N') - $this->wkst,7)) / 7);
 				if ($diff % $this->interval !== 0) {
 					return false;
 				}
 				break;
 			case self::DAILY:
-				// count nb of days
-				$diff = $date->diff($this->dtstart);
-				if (date_interval_days($diff) % $this->interval !== 0) {
+				if ($days % $this->interval !== 0) {
 					return false;
 				}
 				break;
-			// XXX: I'm not sure the 3 formulas below take the DST into account...
 			case self::HOURLY:
-				$diff = $date->diff($this->dtstart);
-				$diff = $diff->h + date_interval_days($diff) * 24;
-				if ($diff % $this->interval !== 0) {
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
+				if ($hours % $this->interval !== 0) {
 					return false;
 				}
 				break;
 			case self::MINUTELY:
-				$diff = $date->diff($this->dtstart);
-				$diff  = $diff->i + $diff->h * 60 + date_interval_days($diff) * 1440;
-				if ($diff % $this->interval !== 0) {
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
+				$minutes = $hours * 60 + $date->format('i') - $this->dtstart->format('i');
+				if ($minutes % $this->interval !== 0) {
 					return false;
 				}
 				break;
 			case self::SECONDLY:
-				$diff = $date->diff($this->dtstart);
 				// XXX does not account for leap second (should it?)
-				$diff  = $diff->s + $diff->i * 60 + $diff->h * 3600 + date_interval_days($diff) * 86400;
-				if ($diff % $this->interval !== 0) {
+				$hours = $days * 24 + $date->format('G') - $this->dtstart->format('G');
+				$minutes = $hours * 60 + $date->format('i') - $this->dtstart->format('i');
+				$seconds = $minutes * 60 + $date->format('s') - $this->dtstart->format('s');
+				if ($seconds % $this->interval !== 0) {
 					return false;
 				}
 				break;
