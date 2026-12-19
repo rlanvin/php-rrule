@@ -3385,6 +3385,31 @@ class RRuleTest extends TestCase
 				"yearly on the 6th Wednesday of the year",
 				"yearly on the 6th Wednesday of the year"
 			),
+			// English ordinal suffixes: 21st, 22nd, 23rd, 101st (but 11th, 12th, 13th, 111th)
+			array(
+				"RRULE:FREQ=YEARLY;BYYEARDAY=21,22,23,31,100,101,111,121",
+				array('locale' => "en", 'include_start' => false, 'explicit_infinite' => false),
+				"yearly on the 21st, the 22nd, the 23rd, the 31st, the 100th, the 101st, the 111th and the 121st days of the year",
+				"yearly on the 21st, the 22nd, the 23rd, the 31st, the 100th, the 101st, the 111th and the 121st days of the year"
+			),
+			array(
+				"RRULE:FREQ=YEARLY;BYYEARDAY=-21,-22,-23,-101,-113",
+				array('locale' => "en", 'include_start' => false, 'explicit_infinite' => false),
+				"yearly on the 21st to the last, the 22nd to the last, the 23rd to the last, the 101st to the last and the 113th to the last days of the year",
+				"yearly on the 21st to the last, the 22nd to the last, the 23rd to the last, the 101st to the last and the 113th to the last days of the year"
+			),
+			array(
+				"RRULE:FREQ=YEARLY;BYDAY=21MO,-22TU,13WE",
+				array('locale' => "en", 'include_start' => false, 'explicit_infinite' => false),
+				"yearly on the 21st Monday, the 22nd to the last Tuesday and the 13th Wednesday of the year",
+				"yearly on the 21st Monday, the 22nd to the last Tuesday and the 13th Wednesday of the year"
+			),
+			array(
+				"RRULE:FREQ=YEARLY;BYMONTH=1,2;BYDAY=MO;BYSETPOS=21,-22",
+				array('locale' => "en", 'include_start' => false, 'explicit_infinite' => false),
+				"yearly on Monday in January and February, but only the 21st and the 22nd to the last instance of this set",
+				"yearly on Monday in January and February, but only the 21st and the 22nd to the last instance of this set"
+			),
 			// with custom_path
 			'custom_path' => array(
 				"DTSTART:20170202T000000Z\nRRULE:FREQ=YEARLY;UNTIL=20170205T000000Z",

@@ -88,12 +88,24 @@ return array(
 		'1' => 'the first %{weekday}', // e.g. the first Monday
 		'2' => 'the second %{weekday}',
 		'3' => 'the third %{weekday}',
+		'..1' => 'the %{n}st %{weekday}',
+		'..2' => 'the %{n}nd %{weekday}',
+		'..3' => 'the %{n}rd %{weekday}',
+		'..11' => 'the %{n}th %{weekday}',
+		'..12' => 'the %{n}th %{weekday}',
+		'..13' => 'the %{n}th %{weekday}',
 		'else' => 'the %{n}th %{weekday}'
 	),
 	'-nth_weekday' => array(
 		'-1' => 'the last %{weekday}', // e.g. the last Monday
 		'-2' => 'the penultimate %{weekday}',
 		'-3' => 'the antepenultimate %{weekday}',
+		'..1' => 'the %{n}st to the last %{weekday}',
+		'..2' => 'the %{n}nd to the last %{weekday}',
+		'..3' => 'the %{n}rd to the last %{weekday}',
+		'..11' => 'the %{n}th to the last %{weekday}',
+		'..12' => 'the %{n}th to the last %{weekday}',
+		'..13' => 'the %{n}th to the last %{weekday}',
 		'else' => 'the %{n}th to the last %{weekday}'
 	),
 	'byweekno' => array(
@@ -130,12 +142,24 @@ return array(
 		'1' => 'the first',
 		'2' => 'the second',
 		'3' => 'the third',
+		'..1' => 'the %{n}st',
+		'..2' => 'the %{n}nd',
+		'..3' => 'the %{n}rd',
+		'..11' => 'the %{n}th',
+		'..12' => 'the %{n}th',
+		'..13' => 'the %{n}th',
 		'else' => 'the %{n}th'
 	),
 	'-nth_yearday' => array(
 		'-1' => 'the last',
 		'-2' => 'the penultimate',
 		'-3' => 'the antepenultimate',
+		'..1' => 'the %{n}st to the last',
+		'..2' => 'the %{n}nd to the last',
+		'..3' => 'the %{n}rd to the last',
+		'..11' => 'the %{n}th to the last',
+		'..12' => 'the %{n}th to the last',
+		'..13' => 'the %{n}th to the last',
 		'else' => 'the %{n}th to the last'
 	),
 	'byhour' => array(
@@ -158,12 +182,24 @@ return array(
 		'1' => 'the first',
 		'2' => 'the second',
 		'3' => 'the third',
+		'..1' => 'the %{n}st',
+		'..2' => 'the %{n}nd',
+		'..3' => 'the %{n}rd',
+		'..11' => 'the %{n}th',
+		'..12' => 'the %{n}th',
+		'..13' => 'the %{n}th',
 		'else' => 'the %{n}th'
 	),
 	'-nth_setpos' => array(
 		'-1' => 'the last',
 		'-2' => 'the penultimate',
 		'-3' => 'the antepenultimate',
+		'..1' => 'the %{n}st to the last',
+		'..2' => 'the %{n}nd to the last',
+		'..3' => 'the %{n}rd to the last',
+		'..11' => 'the %{n}th to the last',
+		'..12' => 'the %{n}th to the last',
+		'..13' => 'the %{n}th to the last',
 		'else' => 'the %{n}th to the last'
 	)
 );

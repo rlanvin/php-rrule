@@ -5,6 +5,7 @@
 ### Fixed
 
 - Fix compatibility with PHP 8.6 [#173](https://github.com/rlanvin/php-rrule/pull/173)
+- Fix English ordinals in `humanReadable()` ("21th" instead of "21st", "101th" instead of "101st") [#178](https://github.com/rlanvin/php-rrule/pull/178)
 
 ## [3.0.0] - 2026-07-29
 
