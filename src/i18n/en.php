@@ -14,28 +14,6 @@
  * @author Rémi Lanvin <remi@cloudconnected.fr>
  * @link https://github.com/rlanvin/php-rrule
  */
-/**
- * The "else" entries below use the suffix "th", which is wrong for 21, 22, 23,
- * 31, 101, ... (21st, 22nd, 23rd, 101st). This builds the missing entries.
- *
- * @param string $template Entry containing "%{n}th"
- * @param bool   $negative Build the keys for negative numbers
- * @param int    $max      Highest number needed
- *
- * @return array
- */
-$ordinals = function ($template, $negative, $max) {
-	$suffixes = array(1 => 'st', 2 => 'nd', 3 => 'rd');
-	$result = array();
-	for ($n = 21; $n <= $max; $n++) {
-		$last_two_digits = $n % 100;
-		if (isset($suffixes[$n % 10]) && ($last_two_digits < 11 || $last_two_digits > 13)) {
-			$result[($negative ? '-' : '').$n] = str_replace('%{n}th', $n.$suffixes[$n % 10], $template);
-		}
-	}
-	return $result;
-};
-
 return array(
 	'yearly' => array(
 		'1' => 'yearly',
@@ -110,14 +88,26 @@ return array(
 		'1' => 'the first %{weekday}', // e.g. the first Monday
 		'2' => 'the second %{weekday}',
 		'3' => 'the third %{weekday}',
+		'..1' => 'the %{n}st %{weekday}',
+		'..2' => 'the %{n}nd %{weekday}',
+		'..3' => 'the %{n}rd %{weekday}',
+		'..11' => 'the %{n}th %{weekday}',
+		'..12' => 'the %{n}th %{weekday}',
+		'..13' => 'the %{n}th %{weekday}',
 		'else' => 'the %{n}th %{weekday}'
-	) + $ordinals('the %{n}th %{weekday}', false, 53),
+	),
 	'-nth_weekday' => array(
 		'-1' => 'the last %{weekday}', // e.g. the last Monday
 		'-2' => 'the penultimate %{weekday}',
 		'-3' => 'the antepenultimate %{weekday}',
+		'..1' => 'the %{n}st to the last %{weekday}',
+		'..2' => 'the %{n}nd to the last %{weekday}',
+		'..3' => 'the %{n}rd to the last %{weekday}',
+		'..11' => 'the %{n}th to the last %{weekday}',
+		'..12' => 'the %{n}th to the last %{weekday}',
+		'..13' => 'the %{n}th to the last %{weekday}',
 		'else' => 'the %{n}th to the last %{weekday}'
-	) + $ordinals('the %{n}th to the last %{weekday}', true, 53),
+	),
 	'byweekno' => array(
 		'1' => ' on week %{weeks}',
 		'else' => ' on weeks number %{weeks}'
@@ -152,14 +142,26 @@ return array(
 		'1' => 'the first',
 		'2' => 'the second',
 		'3' => 'the third',
+		'..1' => 'the %{n}st',
+		'..2' => 'the %{n}nd',
+		'..3' => 'the %{n}rd',
+		'..11' => 'the %{n}th',
+		'..12' => 'the %{n}th',
+		'..13' => 'the %{n}th',
 		'else' => 'the %{n}th'
-	) + $ordinals('the %{n}th', false, 366),
+	),
 	'-nth_yearday' => array(
 		'-1' => 'the last',
 		'-2' => 'the penultimate',
 		'-3' => 'the antepenultimate',
+		'..1' => 'the %{n}st to the last',
+		'..2' => 'the %{n}nd to the last',
+		'..3' => 'the %{n}rd to the last',
+		'..11' => 'the %{n}th to the last',
+		'..12' => 'the %{n}th to the last',
+		'..13' => 'the %{n}th to the last',
 		'else' => 'the %{n}th to the last'
-	) + $ordinals('the %{n}th to the last', true, 366),
+	),
 	'byhour' => array(
 		'1' => ' at %{hours}',
 		'else' => ' at %{hours}'
@@ -180,12 +182,24 @@ return array(
 		'1' => 'the first',
 		'2' => 'the second',
 		'3' => 'the third',
+		'..1' => 'the %{n}st',
+		'..2' => 'the %{n}nd',
+		'..3' => 'the %{n}rd',
+		'..11' => 'the %{n}th',
+		'..12' => 'the %{n}th',
+		'..13' => 'the %{n}th',
 		'else' => 'the %{n}th'
-	) + $ordinals('the %{n}th', false, 366),
+	),
 	'-nth_setpos' => array(
 		'-1' => 'the last',
 		'-2' => 'the penultimate',
 		'-3' => 'the antepenultimate',
+		'..1' => 'the %{n}st to the last',
+		'..2' => 'the %{n}nd to the last',
+		'..3' => 'the %{n}rd to the last',
+		'..11' => 'the %{n}th to the last',
+		'..12' => 'the %{n}th to the last',
+		'..13' => 'the %{n}th to the last',
 		'else' => 'the %{n}th to the last'
-	) + $ordinals('the %{n}th to the last', true, 366)
+	)
 );

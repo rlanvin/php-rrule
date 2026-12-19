@@ -1948,6 +1948,10 @@ class RRule implements RRuleInterface
 	 *
 	 * Used for selecting plural forms.
 	 *
+	 * For a number without its own entry, an entry for its last two digits
+	 * ("..11") or its last digit ("..1") is used if the array has one, which
+	 * allows ordinal suffixes such as 21st, 111th and 122nd.
+	 *
 	 * @param mixed $array Array with multiple forms or a string
 	 * @param string $n
 	 *
@@ -1961,6 +1965,12 @@ class RRule implements RRuleInterface
 
 		if (array_key_exists($n, $array)) {
 			return $array[$n];
+		}
+		elseif (is_int($n) && array_key_exists('..'.(abs($n) % 100), $array)) {
+			return $array['..'.(abs($n) % 100)];
+		}
+		elseif (is_int($n) && array_key_exists('..'.(abs($n) % 10), $array)) {
+			return $array['..'.(abs($n) % 10)];
 		}
 		elseif (array_key_exists('else', $array)) {
 			return $array['else'];
