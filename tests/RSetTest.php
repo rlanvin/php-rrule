@@ -566,6 +566,51 @@ class RSetTest extends TestCase
 		), $rset->getOccurrences(), 'Iteration works');
 	}
 
+	public function useDuringIteration()
+	{
+		return array(
+			'count' => array(function (RSet $rset) { return count($rset); }, 6),
+			'array access' => array(function (RSet $rset) { return $rset[4]; }, date_create('1997-09-06 09:00')),
+			'nested loop' => array(function (RSet $rset) { return count(iterator_to_array($rset)); }, 6),
+			'getOccurrencesBefore' => array(
+				function (RSet $rset) { return $rset->getOccurrencesBefore('1997-09-03 09:00', true); },
+				array(date_create('1997-09-01 09:00'), date_create('1997-09-03 09:00'))
+			)
+		);
+	}
+
+	/**
+	 * Using the set while iterating over it must not make the loop skip occurrences
+	 * @dataProvider useDuringIteration
+	 */
+	public function testUseDuringIteration($callback, $expected)
+	{
+		$rset = new RSet();
+		$rset->addRRule(array(
+			'FREQ' => 'DAILY',
+			'COUNT' => 6,
+			'DTSTART' => date_create('1997-09-01 09:00')
+		));
+		$rset->addDate('1997-09-10 09:00');
+		$rset->addExDate('1997-09-02 09:00');
+
+		$occurrences = array();
+		foreach ($rset as $occurrence) {
+			$occurrences[] = $occurrence;
+			$this->assertEquals($expected, $callback($rset));
+		}
+
+		$this->assertEquals(array(
+			date_create('1997-09-01 09:00'),
+			date_create('1997-09-03 09:00'),
+			date_create('1997-09-04 09:00'),
+			date_create('1997-09-05 09:00'),
+			date_create('1997-09-06 09:00'),
+			date_create('1997-09-10 09:00')
+		), $occurrences);
+		$this->assertCount(6, $rset);
+	}
+
 	public function testRSetInRset()
 	{
 		$rset = new RSet();

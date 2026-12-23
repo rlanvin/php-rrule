@@ -601,14 +601,7 @@ class RSet implements RRuleInterface
 	public function getIterator()
 	{
 		$total = 0;
-
-		$occurrence = null;
-		foreach ($this->cache as $occurrence) {
-			yield clone $occurrence; // since DateTime is not immutable, avoid any problem
-
-			$total += 1;
-		}
-		$previous_occurrence = $occurrence;
+		$previous_occurrence = null;
 
 		if ($this->rlist_heap === null) {
 			// rrules + rdate
@@ -632,6 +625,14 @@ class RSet implements RRuleInterface
 		}
 
 		while (true) {
+			// go through the cache first, including what another loop may have added since the last yield
+			if (isset($this->cache[$total])) {
+				$previous_occurrence = $this->cache[$total];
+				$total += 1;
+				yield clone $previous_occurrence;
+				continue;
+			}
+
 			foreach ($this->rlist_iterator->current() as $date) {
 				if ($date !== null) {
 					$this->rlist_heap->insert($date);
