@@ -1582,8 +1582,11 @@ class RRule implements RRuleInterface
 							return;
 						}
 
+						// another loop may already have cached this occurrence
+						if ($total === count($this->cache)) {
+							$this->cache[] = clone $occurrence;
+						}
 						$total += 1;
-						$this->cache[] = clone $occurrence;
 						yield clone $occurrence; // yield
 						$i = 0; // reset the max cycles counter, since we yieled a result
 					}
@@ -1613,8 +1616,11 @@ class RRule implements RRuleInterface
 								return;
 							}
 
+							// another loop may already have cached this occurrence
+							if ($total === count($this->cache)) {
+								$this->cache[] = clone $occurrence;
+							}
 							$total += 1;
-							$this->cache[] = clone $occurrence;
 							yield clone $occurrence; // yield
 							$i = 0; // reset the max cycles counter, since we yieled a result
 						}
