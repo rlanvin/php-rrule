@@ -2940,6 +2940,47 @@ class RRuleTest extends TestCase
 		$this->assertEquals(date_create('2007-01-01'), $rrule[0], 'No modification possible with getOccurrences (cached version)');
 	}
 
+	public function rulesUsedDuringIteration()
+	{
+		return array(
+			'without BYSETPOS' => array(array('FREQ' => 'DAILY', 'COUNT' => 4)),
+			'with BYSETPOS' => array(array('FREQ' => 'DAILY', 'COUNT' => 4, 'BYHOUR' => array(9, 10), 'BYSETPOS' => 1)),
+			'with UNTIL' => array(array('FREQ' => 'DAILY', 'UNTIL' => '1997-09-04 09:00'))
+		);
+	}
+
+	/**
+	 * Using the rule while iterating over it must not add occurrences to the cache twice
+	 * @dataProvider rulesUsedDuringIteration
+	 */
+	public function testUseDuringIteration($parts)
+	{
+		$expected = array(
+			date_create('1997-09-01 09:00'),
+			date_create('1997-09-02 09:00'),
+			date_create('1997-09-03 09:00'),
+			date_create('1997-09-04 09:00')
+		);
+		$callbacks = array(
+			'count' => function (RRule $rule) { return count($rule); },
+			'array access' => function (RRule $rule) { return $rule[2]; },
+			'nested loop' => function (RRule $rule) { return iterator_to_array($rule, false); }
+		);
+
+		foreach ($callbacks as $name => $callback) {
+			$rule = new RRule($parts + array('DTSTART' => '1997-09-01 09:00'));
+			$occurrences = array();
+			foreach ($rule as $occurrence) {
+				$occurrences[] = $occurrence;
+				$callback($rule);
+			}
+			$this->assertEquals($expected, $occurrences, $name);
+			$this->assertEquals($expected, $rule->getOccurrences(), $name.', cached version');
+			$this->assertEquals($expected, iterator_to_array($rule, false), $name.', second loop');
+			$this->assertFalse(isset($rule[4]), $name.', array access');
+		}
+	}
+
 	public function testGetRule()
 	{
 		$array = array(
