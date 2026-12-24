@@ -1255,15 +1255,16 @@ class RRule implements RRuleInterface
 			// days from last year's last week number in this year.
 			if (! in_array(-1, $this->byweekno)) {
 				$weekday_of_1st_yearday = date_create(($year-1).'-01-01 00:00:00')->format('N');
-				$first_wkst_offset_last_year = (7 - $weekday_of_1st_yearday + $this->wkst) % 7;
+				$first_wkst_last_year = (7 - $weekday_of_1st_yearday + $this->wkst) % 7;
 				$last_year_len = 365 + is_leap_year($year - 1);
-				if ($first_wkst_offset_last_year >= 4) {
-					$first_wkst_offset_last_year = 0;
-					$nb_weeks_last_year = 52 + (int) ((($last_year_len + ($weekday_of_1st_yearday - $this->wkst) % 7) % 7) / 4);
+				// same calculation as above, for last year
+				if ($first_wkst_last_year >= 4) {
+					$nb_days_last_year = $last_year_len + pymod($weekday_of_1st_yearday - $this->wkst, 7);
 				}
 				else {
-					$nb_weeks_last_year = 52 + (int) ((($masks['year_len'] - $first_wkst_offset) % 7) /4);
+					$nb_days_last_year = $last_year_len - $first_wkst_last_year;
 				}
+				$nb_weeks_last_year = (int) ($nb_days_last_year / 7) + (int) (($nb_days_last_year % 7) / 4);
 			}
 			else {
 				$nb_weeks_last_year = -1;
