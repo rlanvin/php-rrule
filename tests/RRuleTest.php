@@ -207,6 +207,15 @@ class RRuleTest extends TestCase
 				['BYWEEKNO' => 53, 'BYDAY' => 'SU', 'WKST' => 'SU', 'DTSTART' => '2024-01-01'],
 				[date_create('2025-12-28'), date_create('2031-12-28'), date_create('2036-12-28')]
 			],
+			// 2011-01-02 is in the last week of 2010, which has 52 weeks.
+			'byweekno 52, last week of the previous year' => [
+				['BYWEEKNO' => 52, 'BYDAY' => 'SU', 'DTSTART' => '2010-01-04'],
+				[date_create('2011-01-02'), date_create('2012-01-01'), date_create('2012-12-30')]
+			],
+			'byweekno 53, last week of the previous year' => [
+				['BYWEEKNO' => 53, 'BYDAY' => 'SU', 'DTSTART' => '2010-01-04'],
+				[date_create('2016-01-03'), date_create('2021-01-03'), date_create('2027-01-03')]
+			],
 
 			// todo bysetpos
 
