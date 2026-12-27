@@ -25,6 +25,17 @@ class RfcParserTest extends TestCase
 				'DTSTART=20160202T000000Z;FREQ=DAILY;UNTIL=20160205T000000Z',
 				['name' => 'RRULE'],
 				['name' => 'RRULE', 'params' => [], 'value' => 'DTSTART=20160202T000000Z;FREQ=DAILY;UNTIL=20160205T000000Z']
+			],
+			// quoted parameter values (RFC 5545 section 3.1)
+			[
+				'DTSTART;TZID="America/New_York":19970901T090000',
+				[],
+				['name' => 'DTSTART', 'params' => ['TZID' => 'America/New_York'], 'value' => '19970901T090000']
+			],
+			[
+				'RDATE;VALUE=DATE-TIME;TZID="(UTC+01:00) Amsterdam; Berlin":19970714T083000',
+				[],
+				['name' => 'RDATE', 'params' => ['VALUE' => 'DATE-TIME', 'TZID' => '(UTC+01:00) Amsterdam; Berlin'], 'value' => '19970714T083000']
 			]
 		];
 	}
@@ -47,6 +58,9 @@ class RfcParserTest extends TestCase
 				array(date_create('19970714T123000Z'))
 			),
 			array('RDATE;TZID=America/New_York:19970714T083000',
+				array(date_create('19970714T083000',new \DateTimeZone('America/New_York')))
+			),
+			array('RDATE;TZID="America/New_York":19970714T083000',
 				array(date_create('19970714T083000',new \DateTimeZone('America/New_York')))
 			),
 			// array('RDATE;VALUE=PERIOD:19960403T020000Z/19960403T040000Z,19960404T010000Z/PT3H',
@@ -80,6 +94,9 @@ class RfcParserTest extends TestCase
 				array(date_create('19970714T083000',new \DateTimeZone('America/New_York')))
 			),
 			array('EXDATE;TZID=W. Europe Standard Time:20230915T222222',
+				array(date_create('20230915T222222',new \DateTimeZone('Europe/Berlin')))
+			),
+			array('EXDATE;TZID="W. Europe Standard Time":20230915T222222',
 				array(date_create('20230915T222222',new \DateTimeZone('Europe/Berlin')))
 			),
 		);

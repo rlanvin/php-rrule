@@ -2260,6 +2260,16 @@ class RRuleTest extends TestCase
 					date_create('1997-09-03 09:00:00', new DateTimeZone('Europe/Berlin')),
 				]
 			],
+
+			// quoted TZID (RFC 5545 section 3.1)
+			'Quoted timezone' => [
+				'DTSTART;TZID="America/New_York":19970901T090000
+			RRULE:FREQ=DAILY;COUNT=2',
+				[
+					date_create('1997-09-01 09:00:00', new DateTimeZone('America/New_York')),
+					date_create('1997-09-02 09:00:00', new DateTimeZone('America/New_York')),
+				]
+			],
 		);
 	}
 
