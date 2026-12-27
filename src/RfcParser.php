@@ -44,16 +44,41 @@ class RfcParser
 			$property['value'] = $line;
 		}
 		else {
-			list($property['name'],$property['value']) = explode(':', $line);
+			// Split on ":" and ";" only outside of double quotes, because a
+			// parameter value may be a quoted-string (RFC 5545 section 3.1),
+			// e.g. TZID="America/New_York" or TZID="(UTC+01:00) Amsterdam"
+			$parts = array();
+			$current = '';
+			$in_quotes = false;
+			$length = strlen($line);
+			for ($i = 0; $i < $length; $i++) {
+				$char = $line[$i];
+				if ($char === '"') {
+					$in_quotes = ! $in_quotes;
+				}
+				elseif (! $in_quotes && $char === ';') {
+					$parts[] = $current;
+					$current = '';
+					continue;
+				}
+				elseif (! $in_quotes && $char === ':') {
+					$property['value'] = (string) substr($line, $i + 1);
+					break;
+				}
+				$current .= $char;
+			}
+			$parts[] = $current;
 
-			$tmp = explode(';',$property['name']);
-			$property['name'] = $tmp[0];
-			array_splice($tmp,0,1);
-			foreach ($tmp as $pair) {
+			$property['name'] = $parts[0];
+			array_splice($parts,0,1);
+			foreach ($parts as $pair) {
 				if (strpos($pair,'=') === false) {
 					throw new \InvalidArgumentException('Failed to parse RFC line, invalid property parameters: '.$pair);
 				}
-				list($key,$value) = explode('=',$pair);
+				list($key,$value) = explode('=',$pair,2);
+				if (strlen($value) >= 2 && $value[0] === '"' && substr($value, -1) === '"') {
+					$value = substr($value, 1, -1);
+				}
 				$property['params'][$key] = $value;
 			}
 		}
