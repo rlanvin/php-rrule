@@ -47,14 +47,15 @@ class RfcParser
 			list($property['name'],$property['value']) = explode(':', $line);
 
 			$tmp = explode(';',$property['name']);
-			$property['name'] = $tmp[0];
+			// property and parameter names are case insensitive (RFC 5545 section 3.1)
+			$property['name'] = strtoupper($tmp[0]);
 			array_splice($tmp,0,1);
 			foreach ($tmp as $pair) {
 				if (strpos($pair,'=') === false) {
 					throw new \InvalidArgumentException('Failed to parse RFC line, invalid property parameters: '.$pair);
 				}
 				list($key,$value) = explode('=',$pair);
-				$property['params'][$key] = $value;
+				$property['params'][strtoupper($key)] = $value;
 			}
 		}
 
