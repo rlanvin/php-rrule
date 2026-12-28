@@ -5,6 +5,7 @@
 ### Fixed
 
 - Fix compatibility with PHP 8.6 [#173](https://github.com/rlanvin/php-rrule/pull/173)
+- Fix lowercase property and parameter names: `rdate`/`exdate` lines were rejected and `tzid` was ignored
 
 ## [3.0.0] - 2026-07-29
 

@@ -17,6 +17,11 @@ class RfcParserTest extends TestCase
 				['name' => 'RDATE', 'params' => ['TZID' => 'America/New_York'], 'value' => '19970714T083000']
 			],
 			[
+				'rdate;tzid=America/New_York:19970714T083000',
+				[],
+				['name' => 'RDATE', 'params' => ['TZID' => 'America/New_York'], 'value' => '19970714T083000']
+			],
+			[
 				'RRULE:FREQ=YEARLY;UNTIL=20170202',
 				[],
 				['name' => 'RRULE', 'params' => [], 'value' => 'FREQ=YEARLY;UNTIL=20170202']
@@ -35,6 +40,22 @@ class RfcParserTest extends TestCase
 	public function testParseLine($line, $default, $expected)
 	{
 		$this->assertEquals($expected, RfcParser::parseLine($line, $default));
+	}
+
+	public function testLowercaseNames()
+	{
+		$rset = new \RRule\RSet(
+			"dtstart;tzid=Europe/Paris:20240101T090000\n".
+			"rrule:FREQ=DAILY;COUNT=2\n".
+			"rdate;tzid=Europe/Paris:20240110T090000\n".
+			"exdate;tzid=Europe/Paris:20240102T090000"
+		);
+
+		$occurrences = array_map(function ($date) {
+			return $date->format('c');
+		}, $rset->getOccurrences());
+
+		$this->assertEquals(['2024-01-01T09:00:00+01:00', '2024-01-10T09:00:00+01:00'], $occurrences);
 	}
 
 ///////////////////////////////////////////////////////////////////////////////
